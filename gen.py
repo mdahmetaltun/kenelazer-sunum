@@ -4,17 +4,22 @@ import os
 EMB_NAMES = [
     "cover", "zoom", "chain", "safety",
     "optics", "cad", "sim", "arch", "dashboard", "workbench",
+    "co2", "rover",
 ]
 EMB = {k: open(f"emb/{k}.html", encoding="utf-8").read() for k in EMB_NAMES}
 
 ORDER = [
-    "cover", "sorun", "zoom", "fikir",
+    "cover", "sorun", "zoom", "fikir", "literatur", "co2cekim",
     "cihaz", "zincir", "parcalar", "optik",
     "cizimler", "doz", "guvenlik",
     "simulasyon", "mimari", "panel",
-    "enerji", "dogrulama", "canli", "kapanis",
+    "enerji", "planb", "planbsim", "dogrulama", "canli", "kapanis",
 ]
 N = len(ORDER)
+
+
+def slide_prog(sid):
+    return prog(ORDER.index(sid))
 
 
 def bg(a="#6A5CFF", b="#19E3C8", cx=1560, cy=260):
@@ -84,7 +89,7 @@ S["cover"] = sec(
 <h1 class="r teal" style="position:absolute;left:120px;top:358px;width:900px;font-size:132px;--i:2">Tanı.</h1>
 <h1 class="r coral" style="position:absolute;left:120px;top:500px;width:900px;font-size:132px;--i:3">Vur.</h1>
 <div class="grow" style="position:absolute;left:120px;top:672px;width:340px;height:6px;border-radius:4px;background:linear-gradient(90deg,#19E3C8,#6A5CFF,#FF4F6D);--i:4"></div>
-<p class="lead r" style="position:absolute;left:120px;top:712px;width:860px;--i:5"><b style="color:#FFFFFF">KeneLazer:</b> toprağa sabitlenen, çift kamera ve yapay zekâ ile keneyi doğrulayan ve yalnızca keneye 445 nm lazer darbesi gönderen otonom saha cihazı.</p>
+<p class="lead r" style="position:absolute;left:120px;top:712px;width:860px;--i:5"><b style="color:#FFFFFF">KeneLazer:</b> <span class="teal">CO₂ + ısı</span> ile keneyi çeken (B planında hareketli), çift kamera ve yapay zekâ ile doğrulayan ve yalnızca keneye 445 nm lazer gönderen otonom saha sistemi.</p>
 <div class="r" style="position:absolute;left:120px;top:866px;width:860px;display:flex;gap:20px;align-items:center;--i:6">
   <div style="width:5px;height:60px;background:linear-gradient(180deg,#19E3C8,#FF4F6D);border-radius:3px"></div>
   <div>
@@ -189,8 +194,8 @@ S["fikir"] = sec(
   <div class="card pop" style="flex:1;padding:42px;border-top:4px solid #19E3C8;--i:1">
     <p class="mono teal" style="font-size:24px;font-weight:700">01 · ÇEKİM</p>
     <h1 style="font-size:112px;margin-top:12px;color:#FFFFFF">Bekle</h1>
-    <p class="body" style="margin-top:24px;font-size:27px;color:#D6DCFF">Kazık üzerinden verilen düşük frekanslı titreşim keneyi 0,7 × 0,7 m’lik mat örtüye çağırır.</p>
-    <p class="chip" style="display:inline-block;margin-top:26px">Hipotez · Saha Testi</p>
+    <p class="body" style="margin-top:24px;font-size:27px;color:#D6DCFF">Darbeli CO₂ + 38 °C ısı pedi keneyi 0,7 × 0,7 m’lik mat örtüye çeker; B planında hareketli rover keneyi doğrudan tarar.</p>
+    <p class="chip" style="display:inline-block;margin-top:26px">Literatür Destekli · CO₂ + Isı</p>
   </div>
   <div class="card pop" style="flex:1;padding:42px;border-top:4px solid #8F84FF;--i:2">
     <p class="mono vio" style="font-size:24px;font-weight:700">02 · DOĞRULAMA</p>
@@ -207,8 +212,73 @@ S["fikir"] = sec(
 </div>
 <p class="r mono" style="position:absolute;left:120px;top:886px;width:1680px;font-size:24px;color:#19E3C8;--i:5">→ Böcek, örümcek, yaprak ya da 24 GHz radar menzilinde bir canlı varsa ateş kesinlikle engellenir.</p>"""
     + FOOT,
-    "Fikrin tamamı üç fiil: bekle, tanı, vur. Çekim yalnız titreşimle; bu bir hipotez ve sahada test edilecek.",
+    "Fikrin tamamı üç fiil: bekle, tanı, vur. İlk tasarım yalnız titreşime dayanıyordu; literatür kontrolü sonrası ana çekim yöntemi CO₂ + radyant ısıya (38 °C) yükseltildi, B planı olarak hareketli rover eklendi.",
     extra="fade circle",
+)
+
+# 4B. LİTERATÜR KONTROLÜ: TİTREŞİM NEDEN YETERSİZ?
+lit_cards = [
+    (
+        "MEKANİK / TİTREŞİM", "Yetersiz (İkincil)", "c", "#FF4F6D",
+        "Örümcek ve akreplerin aksine keneler uzak mesafeden sismik titreşimle avlanmaz. Mekanoreseptörler esas olarak temas ve hava akımını algılar.",
+        "Karar: Tek başına çekim yöntemi olarak çıkarıldı."
+    ),
+    (
+        "CO₂ (KARBONDİOKSİT)", "Birincil Çekici", "", "#19E3C8",
+        "Hyalomma lusitanicum (KKKA vektörü) kuru buz tuzaklarında %37 yakalama sağlar (bez sürükleme maks. %8). Etkili menzil < 9 metredir. Städele (2024): Ixodes, Haller organı olmadan bile CO₂ algılar.",
+        "Kaynak: J. Med. Entomol. / J. Exp. Biol. (2024)"
+    ),
+    (
+        "RADYANT ISI (IR)", "Tamamlayıcı Uyaran", "a", "#FFB627",
+        "Mitchell vd. (2017) ve Carr & Salgado (2019), Haller organının sıcak kanlı konaklardan yayılan kızılötesi/radyant ısıyı metre ölçeğinde algıladığını göstermiştir.",
+        "Kaynak: Ticks Tick-Borne Dis. (2017) · PLOS ONE (2019)"
+    ),
+    (
+        "STATİK ELEKTRİK", "Yakın Mesafe Etkisi", "v", "#9A8FFF",
+        "England, Lihou & Robert (2023): Konaktaki doğal statik yük, otun ucundaki keneyi mm–cm hava boşluğundan pasif olarak yüzeye çeker.",
+        "Kaynak: Current Biology (2023)"
+    ),
+]
+lit_html = ""
+for i, (head, chip, cc, col, body, src) in enumerate(lit_cards):
+    lit_html += (
+        f'<div class="card r" style="display:flex;flex-direction:column;gap:14px;padding:28px 32px;border-top:4px solid {col};--i:{i+2}">'
+        f'<div style="display:flex;justify-content:space-between;align-items:center">'
+        f'<p class="mono" style="font-size:18px;font-weight:700;color:{col}">{head}</p>'
+        f'<p class="chip {cc}" style="font-size:15px;padding:5px 14px">{chip}</p></div>'
+        f'<p class="body" style="font-size:23px;line-height:1.4;color:#DCE2FF;flex:1">{body}</p>'
+        f'<p class="mono" style="font-size:15px;color:#9BA6DA;border-top:1px solid rgba(255,255,255,0.1);padding-top:12px">{src}</p></div>'
+    )
+
+S["literatur"] = sec(
+    "literatur",
+    bg("#19E3C8", "#FF4F6D", 1580, 220)
+    + slide_prog("literatur")
+    + """
+<p class="eb r" style="position:absolute;left:120px;top:106px;width:1200px;--i:0">BİLİMSEL LİTERATÜR KONTROLÜ</p>
+<h2 class="r" style="position:absolute;left:120px;top:152px;width:1680px;font-size:54px;--i:1">Titreşim tek başına yetersiz: kanıta dayalı çekim hiyerarşisi</h2>
+<div style="position:absolute;left:120px;top:256px;width:1680px;display:grid;grid-template-columns:1fr 1fr;gap:24px;height:560px">"""
+    + lit_html
+    + """</div>
+<div class="card r" style="position:absolute;left:120px;top:848px;width:1680px;padding:20px 30px;display:flex;align-items:center;justify-content:space-between;border-left:5px solid #19E3C8;--i:6">
+  <p style="font-size:23px;color:#E6ECFF"><b>Tasarım güncellemesi:</b> Ana çekim başlığı <b>darbeli CO₂ + 38 °C ısı pedi</b> olarak revize edildi. Menzil sınırı (&lt; 9 m) nedeniyle B planı olarak <b>hareketli KeneRover</b> eklendi.</p>
+  <p class="chip" style="white-space:nowrap">Plan A + Plan B</p>
+</div>"""
+    + FOOT,
+    "Literatür kontrolü: Yerden titreşimin uzak mesafeden kene çektiğine dair yeterli bilimsel kanıt yoktur. CO2 (Hyalomma lusitanicum için %37 yakalama, <9 m menzil; Städele 2024 Ixodes), radyant ısı (Mitchell 2017; Carr & Salgado 2019) ve statik elektrik (England 2023) çoklu uyaran yaklaşımını destekler.",
+)
+
+# 4C. CANLI CO2 + ISI ÇEKİM SİMÜLASYONU
+S["co2cekim"] = sec(
+    "co2cekim",
+    bg("#19E3C8", "#6A5CFF", 1620, 180)
+    + slide_prog("co2cekim")
+    + """
+<p class="eb r" style="position:absolute;left:120px;top:106px;width:1200px;--i:0">ETKİLEŞİMLİ ÇEKİM VİDEOSU · KARŞILAŞTIRMALI</p>
+<h2 class="r" style="position:absolute;left:120px;top:152px;width:1680px;font-size:52px;--i:1">CO₂ + 38 °C ısı ve yalnız titreşim çekimini canlı karşılaştırın</h2>"""
+    + emb("co2", 120, 240, 1680, 686)
+    + FOOT,
+    "Dinamik simülasyon videosu: Alt çubuktan ‘CO₂ + 38 °C Isı’ ile ‘Yalnız Titreşim’ arasında geçiş yapabilir, rüzgâr etkisini açıp kapatabilir ve durdurup sıfırlayabilirsiniz. Hedef dışı böceklere ateş edilmez.",
 )
 
 # 5. CİHAZ (High-Resolution Photorealistic Field Render!)
@@ -219,7 +289,7 @@ S["cihaz"] = sec(
 </div>
 <div style="position:absolute;left:1020px;top:0;width:900px;height:1080px;background:linear-gradient(90deg,rgba(11,16,38,0) 0%,rgba(11,16,38,0.88) 28%,#0B1026 82%)"></div>
 <div style="position:absolute;left:0;top:820px;width:1920px;height:260px;background:linear-gradient(180deg,rgba(11,16,38,0) 0%,rgba(11,16,38,0.85) 100%)"></div>"""
-    + prog(4)
+    + slide_prog("cihaz")
     + """
 <p class="eb r" style="position:absolute;left:1210px;top:138px;width:600px;--i:1">SAHA CİHAZI</p>
 <h2 class="r" style="position:absolute;left:1210px;top:188px;width:600px;--i:2">Bir kazık, bir kol, bir optik kafa</h2>
@@ -239,7 +309,7 @@ S["cihaz"] = sec(
 S["zincir"] = sec(
     "zincir",
     bg("#FFB627", "#6A5CFF", 1650, 180)
-    + prog(5)
+    + slide_prog("zincir")
     + """
 <p class="eb r" style="position:absolute;left:120px;top:114px;width:1000px;--i:0">GERÇEK ZAMANLI KARAR ZİNCİRİ</p>
 <h2 class="r" style="position:absolute;left:120px;top:162px;width:1600px;--i:1">Adaydan atışa yalnızca <span class="amber">68 milisaniye</span></h2>"""
@@ -254,7 +324,7 @@ S["zincir"] = sec(
 S["parcalar"] = sec(
     "parcalar",
     bg("#6A5CFF", "#19E3C8", 1180, 540)
-    + prog(6)
+    + slide_prog("parcalar")
     + """
 <!-- High-res studio exploded CAD render seamlessly blended -->
 <div style="position:absolute;left:640px;top:36px;width:1180px;height:960px;border-radius:28px;overflow:hidden;border:1px solid rgba(143,132,255,0.28);background:#151a2e">
@@ -320,7 +390,7 @@ S["parcalar"] = sec(
 S["optik"] = sec(
     "optik",
     bg("#6A5CFF", "#19E3C8", 1400, 500)
-    + prog(7)
+    + slide_prog("optik")
     + emb("optics", 856, 134, 944, 780)
     + """
 <p class="eb r" style="position:absolute;left:120px;top:140px;width:680px;--i:0">EŞ EKSENLİ OPTİK</p>
@@ -347,7 +417,7 @@ S["optik"] = sec(
 S["cizimler"] = sec(
     "cizimler",
     bg("#19E3C8", "#FF4F6D", 300, 200)
-    + prog(8)
+    + slide_prog("cizimler")
     + """
 <p class="eb r" style="position:absolute;left:120px;top:128px;width:480px;--i:0">TEKNİK ÇİZİMLER</p>
 <h2 class="r" style="position:absolute;left:120px;top:178px;width:480px;font-size:54px;--i:1">Dört pafta, milimetre ölçülü</h2>
@@ -388,7 +458,7 @@ for i, (nm, sz, p, j, ms_txt, col) in enumerate(rows):
 S["doz"] = sec(
     "doz",
     bg("#FF4F6D", "#6A5CFF", 1700, 300)
-    + prog(9)
+    + slide_prog("doz")
     + """
 <p class="eb r" style="position:absolute;left:120px;top:116px;width:1000px;--i:0">TERMAL LAZER DOZU</p>
 <h2 class="r" style="position:absolute;left:120px;top:166px;width:1600px;--i:1">Kene büyüdükçe gerekli darbe artar</h2>
@@ -439,7 +509,7 @@ S["doz"] = sec(
 S["guvenlik"] = sec(
     "guvenlik",
     bg("#19E3C8", "#FF4F6D", 1650, 200)
-    + prog(10)
+    + slide_prog("guvenlik")
     + """
 <p class="eb r" style="position:absolute;left:120px;top:110px;width:1000px;--i:0">SINIF 4 LAZER GÜVENLİK MİMARİSİ</p>
 <h2 class="r" style="position:absolute;left:120px;top:158px;width:1600px;--i:1">Sekiz seri donanım halkası, tek ateş yetkilisi</h2>"""
@@ -458,7 +528,7 @@ S["guvenlik"] = sec(
 S["simulasyon"] = sec(
     "simulasyon",
     bg("#6A5CFF", "#19E3C8", 1300, 540)
-    + prog(11)
+    + slide_prog("simulasyon")
     + """
 <p class="eb r" style="position:absolute;left:120px;top:108px;width:1000px;--i:0">CANLI OPTİK &amp; YAPAY ZEKÂ SİMÜLASYONU</p>
 <h2 class="r" style="position:absolute;left:120px;top:154px;width:1600px;font-size:54px;--i:1">Cihazın gözünden gerçek zamanlı tespit ve seçici atış</h2>"""
@@ -471,7 +541,7 @@ S["simulasyon"] = sec(
 S["mimari"] = sec(
     "mimari",
     bg("#19E3C8", "#6A5CFF", 1700, 900)
-    + prog(12)
+    + slide_prog("mimari")
     + """
 <p class="eb r" style="position:absolute;left:120px;top:116px;width:1000px;--i:0">DİJİTAL ALTYAPI &amp; VERİ AKIŞI</p>
 <h2 class="r" style="position:absolute;left:120px;top:164px;width:1600px;--i:1">Karar sahada, kayıt sunucuda</h2>"""
@@ -490,7 +560,7 @@ S["mimari"] = sec(
 S["panel"] = sec(
     "panel",
     bg("#6A5CFF", "#FF4F6D", 400, 300)
-    + prog(13)
+    + slide_prog("panel")
     + emb("dashboard", 780, 122, 1020, 796)
     + """
 <p class="eb r" style="position:absolute;left:120px;top:140px;width:620px;--i:0">CANLI TELEMETRİ PANELİ</p>
@@ -523,7 +593,7 @@ for i, (n, u, l, c) in enumerate(st):
 S["enerji"] = sec(
     "enerji",
     bg("#FFB627", "#19E3C8", 1600, 200)
-    + prog(14)
+    + slide_prog("enerji")
     + """
 <p class="eb r" style="position:absolute;left:120px;top:110px;width:1000px;--i:0">ENERJİ BÜTÇESİ</p>
 <h2 class="r" style="position:absolute;left:120px;top:158px;width:1600px;--i:1">Şebekesiz, güneş enerjisiyle sürekli çalışma</h2>
@@ -571,22 +641,82 @@ S["enerji"] = sec(
     <div style="display:flex;flex-direction:column;gap:18px">
       <div><div style="display:flex;justify-content:space-between;font-size:19px;margin-bottom:6px"><span>Pi 5 + Hailo-8L NPU</span><span class="mono vio">~6,2 W (%63)</span></div><div style="height:12px;background:rgba(255,255,255,0.08);border-radius:99px"><div style="width:63%;height:100%;background:#8F84FF;border-radius:99px"></div></div></div>
       <div><div style="display:flex;justify-content:space-between;font-size:19px;margin-bottom:6px"><span>Kameralar + Radar + RP2040</span><span class="mono teal">~2,9 W (%30)</span></div><div style="height:12px;background:rgba(255,255,255,0.08);border-radius:99px"><div style="width:30%;height:100%;background:#19E3C8;border-radius:99px"></div></div></div>
-      <div><div style="display:flex;justify-content:space-between;font-size:19px;margin-bottom:6px"><span>Galvo &amp; Titreşim</span><span class="mono amber">~0,6 W (%6)</span></div><div style="height:12px;background:rgba(255,255,255,0.08);border-radius:99px"><div style="width:8%;height:100%;background:#FFB627;border-radius:99px"></div></div></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:19px;margin-bottom:6px"><span>Galvo + CO₂ Valfi / 38 °C Ped</span><span class="mono amber">~1,1 W (%11)</span></div><div style="height:12px;background:rgba(255,255,255,0.08);border-radius:99px"><div style="width:12%;height:100%;background:#FFB627;border-radius:99px"></div></div></div>
       <div><div style="display:flex;justify-content:space-between;font-size:19px;margin-bottom:6px"><span>445 nm Lazer (darbe ort.)</span><span class="mono coral">&lt;0,1 W (&lt;%1)</span></div><div style="height:12px;background:rgba(255,255,255,0.08);border-radius:99px"><div style="width:2.5%;height:100%;background:#FF4F6D;border-radius:99px"></div></div></div>
     </div>
-    <p class="mono" style="font-size:15px;color:#8f9ad1">Lazer yalnızca 50 ms atış anında enerji harcar.</p>
+    <p class="mono" style="font-size:15px;color:#8f9ad1">Lazer yalnızca 50 ms atış anında enerji harcar. B planı (Rover) için sürüş motoru bataryası ayrıca boyutlanır.</p>
   </div>
 </div>"""
     + FOOT,
-    "Enerji bütçesi tasarım dokümanındaki hesaptan. Tüketimin %93’ü sürekli çalışan Pi 5, Hailo-8L, kameralar ve güvenlik sensörlerinden gelir; lazer darbe ortalaması %1’in altındadır.",
+    "Enerji bütçesi tasarım dokümanındaki hesaptan. Tüketimin büyük bölümü sürekli çalışan Pi 5, Hailo-8L, kameralar ve güvenlik sensörlerinden gelir; darbeli CO₂ valfi ve düşük güç ısı pedi küçük ek yük getirir. B planı hareketli KeneRover için ayrı çekiş bataryası gerekir.",
+)
+
+# 15B. PLAN B: HAREKETLİ KENEROVER
+S["planb"] = sec(
+    "planb",
+    bg("#FFB627", "#19E3C8", 1600, 260)
+    + slide_prog("planb")
+    + """
+<p class="eb r" style="position:absolute;left:120px;top:106px;width:1200px;--i:0">PLAN B · HAREKETLİ SİSTEM MİMARİSİ (SON ÇARE)</p>
+<h2 class="r" style="position:absolute;left:120px;top:152px;width:1680px;font-size:54px;--i:1">Kene gelmiyorsa cihaz gitsin: otonom <span class="teal">KeneRover</span></h2>
+<div style="position:absolute;left:120px;top:256px;width:1680px;display:grid;grid-template-columns:1.05fr 0.95fr;gap:28px">
+  <div class="card r" style="padding:30px 34px;border-top:4px solid #FFB627;--i:2">
+    <p class="mono amber" style="font-size:17px;font-weight:700;margin-bottom:10px">NEDEN B PLANI GEREKLİ?</p>
+    <ul style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:14px;font-size:23px;line-height:1.42;color:#DCE2FF">
+      <li>Sabit istasyonun CO₂ etki yarıçapı literatürde <b>&lt; 9 m</b> (yoğun otta tipik 2–5 m) ile sınırlıdır.</li>
+      <li><i>Ixodes</i> ve <i>Rhipicephalus</i> gibi püsün (ambush) keneler ot ucunda bekler, zeminde uzun mesafe koşmaz.</li>
+      <li><b>Literatür öncülü — TickBot (Gaff vd., 2015, <i>Ticks Tick-Borne Dis.</i>):</b> Kılavuz teli izleyen, CO₂ ve permetrinli bez sürükleyen 4 tekerli robot yerel kene yoğunluğunu <b>%85–95</b> düşürmüştür.</li>
+      <li><b>KeneRover farkı:</b> Kimyasal permetrin yerine aynı <b>445 nm optik + yapay zekâ</b> başlığı <b>sıfır kimyasal kalıntı</b> ile çalışır.</li>
+    </ul>
+    <div style="margin-top:20px;padding:14px 18px;border-radius:14px;background:rgba(255,79,109,0.12);border:1px solid rgba(255,79,109,0.38)">
+      <p class="mono" style="font-size:17px;color:#FFB6C4"><b>Altın Güvenlik Kuralı (Dur–Tara–Vur):</b> Lazer yalnızca tekerlek hızı <b>v = 0</b>, IMU eğim limiti güvenli ve 24 GHz radar temizken ateşlenir.</p>
+    </div>
+  </div>
+  <div class="card r" style="padding:30px 34px;border-top:4px solid #19E3C8;--i:3">
+    <p class="mono teal" style="font-size:17px;font-weight:700;margin-bottom:14px">PLAN A (SABİT) vs PLAN B (HAREKETLİ)</p>
+    <table style="width:100%;border-collapse:collapse;font-size:21px;color:#DCE2FF">
+      <thead>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.2);color:#9BA6DA;font-family:'IBM Plex Mono',monospace;font-size:16px">
+          <th style="text-align:left;padding:10px 6px">Kriter</th>
+          <th style="text-align:left;padding:10px 6px;color:#19E3C8">Plan A · Sabit</th>
+          <th style="text-align:left;padding:10px 6px;color:#FFD166">Plan B · Rover</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.08)"><td style="padding:12px 6px;color:#9BA6DA">Kapsama alanı</td><td style="padding:12px 6px">Tek nokta (&lt; 9 m)</td><td style="padding:12px 6px"><b>Geniş sınır hattı</b></td></tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.08)"><td style="padding:12px 6px;color:#9BA6DA">Püsün kene başarısı</td><td style="padding:12px 6px">Orta (çekime bağlı)</td><td style="padding:12px 6px"><b>Yüksek (temas+süpürme)</b></td></tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.08)"><td style="padding:12px 6px;color:#9BA6DA">Mekanik &amp; maliyet</td><td style="padding:12px 6px"><b>Düşük / basit</b></td><td style="padding:12px 6px">Orta–yüksek (şasi)</td></tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.08)"><td style="padding:12px 6px;color:#9BA6DA">Enerji ihtiyacı</td><td style="padding:12px 6px"><b>≈ 10 W (80 W güneş)</b></td><td style="padding:12px 6px">≈ 40–70 W (ek batarya)</td></tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.08)"><td style="padding:12px 6px;color:#9BA6DA">Lazer güvenliği</td><td style="padding:12px 6px">Sabit 27° koni</td><td style="padding:12px 6px"><b>Kapalı etek + hız kilidi</b></td></tr>
+        <tr><td style="padding:12px 6px;color:#9BA6DA">Önerilen strateji</td><td style="padding:12px 6px">Önce bunu doğrula</td><td style="padding:12px 6px">Son çare / büyük alan</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="body r" style="position:absolute;left:120px;top:856px;width:1680px;font-size:22px;--i:4">Aynı çekirdek optik kafa (çift kamera + Hailo-8L + galvo + 445 nm lazer) her iki planda da modüler olarak kullanılabilir.</p>"""
+    + FOOT,
+    "Plan B olarak hareketli KeneRover. TickBot (Gaff vd., 2015) öncülünden esinlenerek, kimyasal permetrin yerine KeneLazer'in mevcut optik kafasını yavaş hareketli bir şasiye taşır. Güvenlik için lazer yalnızca araç tamamen durduğunda (v=0) çalışır.",
+)
+
+# 15C. PLAN B DİNAMİK ÇALIŞMA VİDEOSU
+S["planbsim"] = sec(
+    "planbsim",
+    bg("#6A5CFF", "#FFB627", 1620, 200)
+    + slide_prog("planbsim")
+    + """
+<p class="eb r" style="position:absolute;left:120px;top:106px;width:1200px;--i:0">PLAN B · DİNAMİK ÇALIŞMA SİMÜLASYONU</p>
+<h2 class="r" style="position:absolute;left:120px;top:152px;width:1680px;font-size:52px;--i:1">KeneRover: “Dur – Tara – Vur” otonom devriye videosu</h2>"""
+    + emb("rover", 120, 240, 1680, 686)
+    + FOOT,
+    "Dinamik simülasyon videosu: Sol tarafta ekoton (orman/çalılık sınırı) boyunca otonom devriye atan KeneRover, sağ tarafta yan kesit, korumalı etek içi lazer atışı ve donanım kilit LED'leri görülür.",
 )
 
 # 16. DOĞRULAMA
 qs = [
-    ("01", "Titreşim keneyi mata çekiyor mu?", "Hipotez", "a", "Titreşimli ve titreşimsiz kontrol matlarıyla eş zamanlı karşılaştırmalı saha denemesi."),
+    ("01", "CO₂ + ısı çekimi titreşimden ne kadar üstün?", "Saha Karşılaştırması", "a", "Kontrollü parsellerde CO₂+38 °C ısı pedi, titreşim ve boş kontrol matlarıyla eş zamanlı yakalama oranı ölçümü."),
     ("02", "Kaç darbe keneyi kesin öldürür?", "Laboratuvar Deneyi", "v", "Ixodes ve Hyalomma evreleri için kontrollü doz-yanıt (min_kill_pulses) deneyi."),
     ("03", "Model Hyalomma ve Rhipicephalus’u tanıyor mu?", "Veri & Eğitim", "c", "Türkiye için kritik bu iki cinsin 0,031 mm/px makro görüntüleriyle yeniden eğitimi."),
-    ("04", "Göz ve çevre güvenliği yeterli mi?", "Sınıf 4 Mühendislik", "", "IEC 60825 risk değerlendirmesi, IR kartla 27° koni doğrulaması ve kilit arıza testleri."),
+    ("04", "Sabit Plan A yetersizse KeneRover geçiş eşiği?", "Sistem Kararı", "", "Sabit düğüm yakalama verimi hedefin altında kalırsa Plan B şasi + hız kilidi entegrasyonuna geçilir."),
 ]
 qd = ""
 for i, (num, q, tag, c, a) in enumerate(qs):
@@ -601,7 +731,7 @@ for i, (num, q, tag, c, a) in enumerate(qs):
 S["dogrulama"] = sec(
     "dogrulama",
     bg("#FF4F6D", "#FFB627", 1700, 250)
-    + prog(15)
+    + slide_prog("dogrulama")
     + """
 <p class="eb r" style="position:absolute;left:120px;top:120px;width:1000px;--i:0">BİLİMSEL AÇIK SORULAR</p>
 <h2 class="r" style="position:absolute;left:120px;top:170px;width:1600px;--i:1">Sahaya çıkmadan önce doğrulanacak dört başlık</h2>
@@ -609,14 +739,14 @@ S["dogrulama"] = sec(
     + qd
     + "</div>"
     + FOOT,
-    "Dürüst bilimsel eksik listesi: titreşimle çekim hipotez, doz henüz laboratuvarda ölçülmedi, cins modeli Hyalomma/Rhipicephalus ile genişletilecek, Sınıf 4 lazer güvenlik doğrulaması zorunlu.",
+    "Dürüst bilimsel eksik listesi: yalnız titreşim literatürde yetersiz görüldü, CO₂+38 °C ısı sahada test edilecek, doz laboratuvarda ölçülecek, cins modeli genişletilecek; gerekirse Plan B hareketli KeneRover'a geçilecek.",
 )
 
 # 17. CANLI (Interactive Engineering Workbench!)
 S["canli"] = sec(
     "canli",
     bg("#6A5CFF", "#19E3C8", 1700, 200)
-    + prog(16)
+    + slide_prog("canli")
     + """
 <p class="eb r" style="position:absolute;left:120px;top:108px;width:1000px;--i:0">ETKİLEŞİMLİ MÜHENDİSLİK MASASI</p>
 <h2 class="r" style="position:absolute;left:120px;top:154px;width:1600px;font-size:54px;--i:1">Işın açısını, 27° diyaframı ve termal dozu test edin</h2>"""
@@ -627,10 +757,10 @@ S["canli"] = sec(
 
 # 18. KAPANIŞ
 steps = [
-    ("01", "Titreşim denemesi", "Çekim hipotezinin sahada kontrollü sınanması", "#19E3C8"),
+    ("01", "CO₂ + ısı denemesi", "Darbeli CO₂ + 38 °C pedin kontrol ve titreşimle saha kıyası", "#19E3C8"),
     ("02", "Doz-yanıt deneyi", "Gerçek min_kill_pulses eşiğinin ölçülmesi", "#FFB627"),
     ("03", "Model eğitimi", "Hyalomma & Rhipicephalus makro veri seti", "#9A8FFF"),
-    ("04", "İlk saha prototipi", "Tek matlık otonom KeneLazer pilot kurulumu", "#FF5B78"),
+    ("04", "Pilot: A veya B Planı", "Sabit düğüm; gerekirse KeneRover şasi entegrasyonu", "#FF5B78"),
 ]
 sp = ""
 for i, (n, t, d, c) in enumerate(steps):
@@ -646,7 +776,7 @@ for i, (n, t, d, c) in enumerate(steps):
 S["kapanis"] = sec(
     "kapanis",
     bg("#FF4F6D", "#19E3C8", 1500, 300)
-    + prog(17)
+    + slide_prog("kapanis")
     + """
 <p class="eb r" style="position:absolute;left:120px;top:134px;width:1000px;--i:0">YOL HARİTASI</p>
 <h1 class="r" style="position:absolute;left:120px;top:194px;width:1600px;--i:1">Sahaya çıkıyoruz.</h1>
@@ -663,7 +793,7 @@ S["kapanis"] = sec(
   </p>
 </div>"""
     + FOOT,
-    "Kapanış. Önce titreşim ve doz-yanıt deneyleri, ardından Hyalomma ve Rhipicephalus makro verisiyle model eğitimi ve ilk tek matlık saha prototipi.",
+    "Kapanış. Önce CO₂ + 38 °C ısı ile titreşim karşılaştırmalı saha deneyi ve doz-yanıt ölçümleri, ardından Hyalomma/Rhipicephalus makro model eğitimi ve gerekirse Plan B hareketli KeneRover pilot kurulumu.",
 )
 
 os.makedirs("project/slides", exist_ok=True)
@@ -680,11 +810,11 @@ dj = {
     "cover": "cover",
     "order": ORDER,
     "sections": {
-        "s1": {"description": "Neden: kene sorunu, ölçek ve fikir", "start": "cover"},
-        "s2": {"description": "Cihaz: yapı, 68 ms karar zinciri, parçalar ve optik", "start": "cihaz"},
+        "s1": {"description": "Neden, literatür ve CO₂ çekimi", "start": "cover"},
+        "s2": {"description": "Plan A · Sabit cihaz: yapı, 68 ms, parçalar ve optik", "start": "cihaz"},
         "s3": {"description": "Mühendislik: çizimler, doz ve güvenlik", "start": "cizimler"},
         "s4": {"description": "Dijital: simülasyon, mimari ve panel", "start": "simulasyon"},
-        "s5": {"description": "Enerji, açık sorular ve sonraki adımlar", "start": "enerji"},
+        "s5": {"description": "Enerji, Plan B (KeneRover) ve yol haritası", "start": "enerji"},
     },
     "faces": {
         "sora": {"family": "Sora", "href": "https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap"},

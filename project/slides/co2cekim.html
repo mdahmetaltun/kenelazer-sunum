@@ -1,0 +1,707 @@
+<section id="co2cekim" lang="tr" data-transition="fade">
+<svg data-alt="decorative" width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none"><style>.sc{animation:sc 11s linear infinite}@keyframes sc{from{transform:translateY(-90px)}to{transform:translateY(1120px)}}.tw{animation:tw 6s ease-in-out infinite alternate}@keyframes tw{from{opacity:.18}to{opacity:.65}}</style><defs><radialGradient id="g1" cx="1620" cy="180" r="980" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#19E3C8" stop-opacity=".34"/><stop offset="1" stop-color="#0B1026" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx="140" cy="1020" r="880" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A5CFF" stop-opacity=".20"/><stop offset="1" stop-color="#0B1026" stop-opacity="0"/></radialGradient><pattern id="dp" width="44" height="44" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.2" fill="#B4BCEA" fill-opacity=".11"/></pattern><linearGradient id="sl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#19E3C8" stop-opacity="0"/><stop offset="1" stop-color="#19E3C8" stop-opacity=".07"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#g1)"/><rect width="1920" height="1080" fill="url(#g2)"/><rect width="1920" height="1080" fill="url(#dp)"/><g class="sc"><rect y="-60" width="1920" height="60" fill="url(#sl)"/><rect y="0" width="1920" height="1.5" fill="#19E3C8" fill-opacity=".16"/></g><g class="tw"><circle cx="1620" cy="180" r="180" fill="none" stroke="#19E3C8" stroke-opacity=".20" stroke-width="1.5"/><circle cx="1620" cy="180" r="300" fill="none" stroke="#19E3C8" stroke-opacity=".11" stroke-width="1.5"/></g></svg><svg data-alt="decorative" width="1920" height="6" viewBox="0 0 1920 6" style="position:absolute;left:0;top:0;width:1920px;height:6px;pointer-events:none"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#19E3C8"/><stop offset=".5" stop-color="#6A5CFF"/><stop offset="1" stop-color="#FF4F6D"/></linearGradient></defs><rect width="1920" height="6" fill="#FFFFFF" fill-opacity=".06"/><rect width="524" height="6" fill="url(#pg)"/></svg>
+<p class="eb r" style="position:absolute;left:120px;top:106px;width:1200px;--i:0">ETKİLEŞİMLİ ÇEKİM VİDEOSU · KARŞILAŞTIRMALI</p>
+<h2 class="r" style="position:absolute;left:120px;top:152px;width:1680px;font-size:52px;--i:1">CO₂ + 38 °C ısı ve yalnız titreşim çekimini canlı karşılaştırın</h2><x-embed style="position:absolute;left:120px;top:240px;width:1680px;height:686px"><!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: transparent;
+    overflow: hidden;
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #F4F6FF;
+    user-select: none;
+  }
+  .shell {
+    position: relative;
+    width: 100%; height: 100%;
+    border-radius: 24px;
+    overflow: hidden;
+    background: rgba(11, 16, 38, 0.94);
+    border: 1.5px solid rgba(143, 132, 255, 0.34);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.52);
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  .toolbar {
+    position: absolute;
+    left: 20px; right: 20px; bottom: 14px;
+    height: 52px;
+    padding: 0 18px;
+    border-radius: 16px;
+    background: rgba(15, 21, 52, 0.92);
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    backdrop-filter: blur(8px);
+  }
+  .btn {
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.06);
+    color: #E8ECFF;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: rgba(255,255,255,0.14); border-color: rgba(25,227,200,0.5); }
+  .btn.active {
+    background: rgba(25, 227, 200, 0.18);
+    border-color: #19E3C8;
+    color: #19E3C8;
+  }
+  .btn.active.warn {
+    background: rgba(255, 182, 39, 0.18);
+    border-color: #FFB627;
+    color: #FFD166;
+  }
+  .sep { width: 1px; height: 24px; background: rgba(255,255,255,0.14); }
+  .timeline {
+    flex: 1;
+    height: 8px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden;
+    position: relative;
+  }
+  .timeline > i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #19E3C8, #8F84FF, #FF4F6D);
+  }
+  .time {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: #B4BCEA;
+    min-width: 78px;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <canvas id="c"></canvas>
+  <div class="toolbar">
+    <button class="btn active" id="btnPlay">⏸ Duraklat</button>
+    <button class="btn" id="btnReset">↺ Sıfırla</button>
+    <div class="sep"></div>
+    <button class="btn active" id="btnCo2">CO₂ + 38 °C Isı</button>
+    <button class="btn" id="btnVib">Yalnız Titreşim</button>
+    <div class="sep"></div>
+    <button class="btn active" id="btnWind">🌬 Rüzgâr: 1,0 m/s</button>
+    <div class="timeline"><i id="bar"></i></div>
+    <span class="time" id="lblTime">00,0 sn</span>
+  </div>
+</div>
+
+<script>
+const C = document.getElementById('c');
+const X = C.getContext('2d');
+let W = 1680, H = 680, D = Math.max(2, Math.min(3, window.devicePixelRatio || 2));
+
+const SANS = "'Sora', 'IBM Plex Sans', -apple-system, sans-serif";
+const BODY = "'IBM Plex Sans', -apple-system, sans-serif";
+const MONO = "'IBM Plex Mono', ui-monospace, Menlo, monospace";
+
+let mode = 'co2'; // 'co2' | 'vib'
+let windOn = true;
+let playing = true;
+let simT = 0;
+let lastMs = performance.now();
+const DURATION = 28.0; // seconds simulated loop
+
+// Layout in canvas coords (computed dynamically from W, H)
+let matX = 0, matY = 0, pxPerM = 74;
+
+// Entities
+let ticks = [];
+let bugs = [];
+let puffs = [];
+let ripples = [];
+let laserFlash = null;
+let stats = { activated: 0, entered: 0, neutralized: 0, spared: 0 };
+
+function seeded(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+}
+
+function fit() {
+  W = C.clientWidth || 1680;
+  H = C.clientHeight || 680;
+  C.width = Math.round(W * D);
+  C.height = Math.round(H * D);
+  pxPerM = Math.min(W * 0.052, H * 0.118);
+  matX = W * 0.37;
+  matY = (H - 68) * 0.52;
+}
+
+function resetSim() {
+  simT = 0;
+  puffs = [];
+  ripples = [];
+  laserFlash = null;
+  stats = { activated: 0, entered: 0, neutralized: 0, spared: 0 };
+  const rand = seeded(mode === 'co2' ? 202612 : 109471);
+
+  ticks = [];
+  // 14 ticks placed in meadow around the mat (1.5 m to 6.8 m away)
+  for (let i = 0; i < 14; i++) {
+    const angle = (i / 14) * Math.PI * 2 + (rand() - 0.5) * 0.35;
+    // Slightly more downwind ticks (+x) to show plume dynamics clearly
+    const distM = 1.9 + rand() * 4.5;
+    const isHunter = i % 3 !== 0; // Hyalomma active hunter vs Ixodes ambush
+    ticks.push({
+      id: i,
+      x: Math.cos(angle) * distM, // meters relative to mat center
+      y: Math.sin(angle) * distM * 0.72,
+      hx: Math.cos(angle) * distM,
+      hy: Math.sin(angle) * distM * 0.72,
+      ang: rand() * Math.PI * 2,
+      hunter: isHunter,
+      state: 'wait', // wait | alert | moving | mat | done
+      speed: isHunter ? 0.42 + rand() * 0.22 : 0.18 + rand() * 0.12,
+      pauseTimer: 0,
+      countedAct: false,
+      countedMat: false,
+      pulse: rand() * 6.28
+    });
+  }
+
+  // 4 non-target beneficial insects (pollinators / beetles)
+  bugs = [];
+  for (let i = 0; i < 4; i++) {
+    bugs.push({
+      x: -4.8 + rand() * 9.6,
+      y: -3.0 + rand() * 6.0,
+      vx: (rand() - 0.5) * 0.9,
+      vy: (rand() - 0.5) * 0.65,
+      kind: i % 2 === 0 ? 'Arı' : 'Böcek',
+      ang: rand() * 6.28,
+      sparedCd: 0
+    });
+  }
+}
+
+fit();
+resetSim();
+addEventListener('resize', () => { fit(); });
+
+function rr(x, y, w, h, r) {
+  X.beginPath();
+  if (X.roundRect) X.roundRect(x, y, w, h, r);
+  else X.rect(x, y, w, h);
+}
+
+// Plume concentration model (normalized 0..1) at world coord (mx, my) in meters
+function co2Level(mx, my) {
+  if (mode !== 'co2') return 0;
+  let sum = 0;
+  for (let i = 0; i < puffs.length; i++) {
+    const p = puffs[i];
+    const dx = mx - p.x;
+    const dy = my - p.y;
+    const r2 = dx * dx + dy * dy;
+    const rad = p.r;
+    if (r2 < rad * rad * 3.0) {
+      sum += p.alpha * Math.exp(-r2 / (rad * rad * 0.85));
+    }
+  }
+  return Math.min(1, sum * 0.72);
+}
+
+let puffAccum = 0;
+let rippleAccum = 0;
+
+function step(dt) {
+  simT += dt;
+  if (simT >= DURATION) {
+    resetSim();
+    return;
+  }
+
+  const windVx = windOn ? 0.62 : 0.0;
+
+  // Emit CO2 puffs (mimicking mammalian breath pulse every 1.4 s)
+  if (mode === 'co2') {
+    puffAccum += dt;
+    if (puffAccum >= 0.42) {
+      puffAccum = 0;
+      puffs.push({
+        x: (Math.random() - 0.5) * 0.14,
+        y: (Math.random() - 0.5) * 0.14,
+        vx: windVx + (Math.random() - 0.5) * 0.18,
+        vy: (Math.random() - 0.5) * 0.24,
+        r: 0.42,
+        age: 0,
+        maxAge: windOn ? 8.5 : 10.5,
+        alpha: 0.9
+      });
+    }
+    for (let i = puffs.length - 1; i >= 0; i--) {
+      const p = puffs[i];
+      p.age += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.r += (windOn ? 0.34 : 0.26) * dt;
+      p.alpha = Math.max(0, 1 - p.age / p.maxAge);
+      if (p.age >= p.maxAge) puffs.splice(i, 1);
+    }
+  } else {
+    // Vibration seismic ripples (attenuates rapidly with distance)
+    rippleAccum += dt;
+    if (rippleAccum >= 1.1) {
+      rippleAccum = 0;
+      ripples.push({ r: 0.25, maxR: 3.1, alpha: 0.9 });
+    }
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += 1.65 * dt;
+      rp.alpha = Math.max(0, 1 - rp.r / rp.maxR);
+      if (rp.r >= rp.maxR) ripples.splice(i, 1);
+    }
+  }
+
+  // Update laser flash timer
+  if (laserFlash) {
+    laserFlash.t -= dt;
+    if (laserFlash.t <= 0) laserFlash = null;
+  }
+
+  // Update ticks
+  for (const tk of ticks) {
+    tk.pulse += dt * 4;
+    if (tk.state === 'done') continue;
+
+    const dMat = Math.hypot(tk.x, tk.y);
+
+    if (mode === 'co2') {
+      const c = co2Level(tk.x, tk.y);
+      const heatCue = dMat < 1.8 ? (1 - dMat / 1.8) * 0.7 : 0;
+      const cue = Math.max(c, heatCue);
+
+      if (tk.state === 'wait' && cue > 0.12 && dMat < 6.5) {
+        tk.state = 'moving';
+        if (!tk.countedAct) { tk.countedAct = true; stats.activated++; }
+      }
+      if (tk.state === 'moving') {
+        const toMatX = -tk.x / (dMat || 1);
+        const toMatY = -tk.y / (dMat || 1);
+        // Stronger chemotaxis + slight zigzag casting
+        const zig = Math.sin(tk.pulse * 0.8 + tk.id) * 0.28;
+        const speedMul = tk.hunter ? 1.15 : 0.72;
+        const vx = (toMatX - toMatY * zig) * tk.speed * speedMul;
+        const vy = (toMatY + toMatX * zig) * tk.speed * speedMul;
+        tk.x += vx * dt;
+        tk.y += vy * dt;
+        tk.ang = Math.atan2(vy, vx);
+      }
+    } else {
+      // Vibration only: scientifically weak cue, mostly random arousal only very close (< 1.5 m)
+      if (tk.state === 'wait' && dMat < 2.2) {
+        tk.state = 'alert';
+        if (!tk.countedAct) { tk.countedAct = true; stats.activated++; }
+        tk.pauseTimer = 1.6;
+      } else if (tk.state === 'alert') {
+        tk.pauseTimer -= dt;
+        tk.ang += Math.sin(tk.pulse * 1.4) * dt * 1.5;
+        if (tk.pauseTimer <= 0) {
+          // Very small random walk, weak directional pull only < 1.2 m
+          const pull = dMat < 1.2 ? 0.35 : 0.04;
+          const vx = (-tk.x / (dMat || 1)) * pull * tk.speed + (Math.random() - 0.5) * 0.12;
+          const vy = (-tk.y / (dMat || 1)) * pull * tk.speed + (Math.random() - 0.5) * 0.12;
+          tk.x += vx * dt;
+          tk.y += vy * dt;
+          tk.ang = Math.atan2(vy, vx);
+        }
+      }
+    }
+
+    // Entered 0.70 x 0.70 m mat (half-width ~0.48 visual scaled radius)
+    if (Math.abs(tk.x) < 0.42 && Math.abs(tk.y) < 0.42) {
+      if (!tk.countedMat) {
+        tk.countedMat = true;
+        stats.entered++;
+        tk.state = 'mat';
+        tk.pauseTimer = 0.25;
+      }
+    }
+    if (tk.state === 'mat') {
+      tk.pauseTimer -= dt;
+      if (tk.pauseTimer <= 0 && !laserFlash) {
+        tk.state = 'done';
+        stats.neutralized++;
+        laserFlash = { x: tk.x, y: tk.y, t: 0.45 };
+      }
+    }
+  }
+
+  // Non-target insects fly/crawl across safely
+  for (const b of bugs) {
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.ang = Math.atan2(b.vy, b.vx);
+    if (b.x > 5.4) b.x = -5.4;
+    if (b.x < -5.4) b.x = 5.4;
+    if (b.y > 3.2) b.y = -3.2;
+    if (b.y < -3.2) b.y = 3.2;
+    if (b.sparedCd > 0) b.sparedCd -= dt;
+    if (Math.abs(b.x) < 0.65 && Math.abs(b.y) < 0.65 && b.sparedCd <= 0) {
+      stats.spared++;
+      b.sparedCd = 4.0;
+    }
+  }
+}
+
+function drawTick(x, y, ang, active, done) {
+  X.save();
+  X.translate(x, y);
+  X.rotate(ang);
+  if (done) {
+    X.strokeStyle = 'rgba(255,79,109,0.55)';
+    X.lineWidth = 1.6;
+    X.beginPath(); X.moveTo(-5,-5); X.lineTo(5,5); X.moveTo(5,-5); X.lineTo(-5,5); X.stroke();
+    X.restore();
+    return;
+  }
+  const color = active ? '#FF5B78' : '#8A94C8';
+  // Legs
+  X.strokeStyle = color;
+  X.lineWidth = 1.5;
+  for (let side of [-1, 1]) {
+    for (let j = -1.5; j <= 1.5; j += 1) {
+      X.beginPath();
+      X.moveTo(j * 2.1, side * 2.5);
+      X.lineTo(j * 3.0 + (active ? 1 : 0), side * 6.8);
+      X.stroke();
+    }
+  }
+  // Body
+  X.fillStyle = color;
+  X.beginPath();
+  X.ellipse(0, 0, 5.2, 3.8, 0, 0, Math.PI * 2);
+  X.fill();
+  if (active) {
+    X.strokeStyle = 'rgba(255, 91, 120, 0.5)';
+    X.lineWidth = 1.2;
+    X.beginPath();
+    X.arc(0, 0, 10, 0, Math.PI * 2);
+    X.stroke();
+  }
+  X.restore();
+}
+
+function draw() {
+  X.setTransform(D, 0, 0, D, 0, 0);
+  X.clearRect(0, 0, W, H);
+
+  const arenaR = W * 0.725;
+
+  // Left arena background (meadow grid)
+  const bg = X.createRadialGradient(matX, matY, 20, matX, matY, W * 0.52);
+  bg.addColorStop(0, '#132245');
+  bg.addColorStop(1, '#090E22');
+  X.fillStyle = bg;
+  X.fillRect(0, 0, arenaR, H);
+
+  // Subtle meter grid
+  X.strokeStyle = 'rgba(180,188,234,0.06)';
+  X.lineWidth = 1;
+  for (let m = -8; m <= 8; m++) {
+    const gx = matX + m * pxPerM;
+    if (gx > 0 && gx < arenaR) {
+      X.beginPath(); X.moveTo(gx, 0); X.lineTo(gx, H - 72); X.stroke();
+    }
+    const gy = matY + m * pxPerM;
+    if (gy > 0 && gy < H - 72) {
+      X.beginPath(); X.moveTo(0, gy); X.lineTo(arenaR, gy); X.stroke();
+    }
+  }
+
+  // Range rings (2 m, 4 m, 6 m)
+  X.font = `600 11px ${MONO}`;
+  for (const rM of [2, 4, 6]) {
+    X.strokeStyle = rM === 4 && mode === 'co2' ? 'rgba(25,227,200,0.28)' : 'rgba(143,132,255,0.16)';
+    X.setLineDash([6, 8]);
+    X.lineWidth = 1.4;
+    X.beginPath();
+    X.arc(matX, matY, rM * pxPerM, 0, Math.PI * 2);
+    X.stroke();
+    X.setLineDash([]);
+    X.fillStyle = 'rgba(180,188,234,0.52)';
+    X.fillText(`${rM} m`, matX + rM * pxPerM - 16, matY - 8);
+  }
+
+  // Draw CO2 plume or vibration ripples
+  if (mode === 'co2') {
+    for (const p of puffs) {
+      const sx = matX + p.x * pxPerM;
+      const sy = matY + p.y * pxPerM;
+      const sr = p.r * pxPerM;
+      const g = X.createRadialGradient(sx, sy, 2, sx, sy, sr);
+      g.addColorStop(0, `rgba(25, 227, 200, ${0.18 * p.alpha})`);
+      g.addColorStop(0.55, `rgba(106, 92, 255, ${0.09 * p.alpha})`);
+      g.addColorStop(1, 'rgba(25, 227, 200, 0)');
+      X.fillStyle = g;
+      X.beginPath(); X.arc(sx, sy, sr, 0, Math.PI * 2); X.fill();
+    }
+    // 38 °C radiant thermal ring around mat
+    const thR = 1.35 * pxPerM;
+    const tg = X.createRadialGradient(matX, matY, 8, matX, matY, thR);
+    tg.addColorStop(0, 'rgba(255, 182, 39, 0.28)');
+    tg.addColorStop(1, 'rgba(255, 182, 39, 0)');
+    X.fillStyle = tg;
+    X.beginPath(); X.arc(matX, matY, thR, 0, Math.PI * 2); X.fill();
+  } else {
+    for (const rp of ripples) {
+      X.strokeStyle = `rgba(255, 182, 39, ${rp.alpha * 0.65})`;
+      X.lineWidth = 2.4;
+      X.beginPath();
+      X.arc(matX, matY, rp.r * pxPerM, 0, Math.PI * 2);
+      X.stroke();
+    }
+  }
+
+  // Wind indicator arrows
+  if (mode === 'co2' && windOn) {
+    X.strokeStyle = 'rgba(25, 227, 200, 0.35)';
+    X.lineWidth = 1.8;
+    for (let i = 0; i < 3; i++) {
+      const wx = 44 + ((simT * 58 + i * 110) % 240);
+      const wy = 98 + i * 26;
+      X.beginPath(); X.moveTo(wx, wy); X.lineTo(wx + 32, wy);
+      X.lineTo(wx + 25, wy - 5); X.moveTo(wx + 32, wy); X.lineTo(wx + 25, wy + 5);
+      X.stroke();
+    }
+    X.fillStyle = 'rgba(25, 227, 200, 0.78)';
+    X.font = `600 12px ${MONO}`;
+    X.fillText('RÜZGÂR → 1,0 m/s', 44, 80);
+  }
+
+  // Central 0.70 × 0.70 m contrast mat
+  const matHalf = Math.max(26, 0.42 * pxPerM);
+  X.fillStyle = 'rgba(235, 240, 255, 0.9)';
+  X.strokeStyle = mode === 'co2' ? '#19E3C8' : '#FFB627';
+  X.lineWidth = 2.5;
+  rr(matX - matHalf, matY - matHalf, matHalf * 2, matHalf * 2, 7);
+  X.fill(); X.stroke();
+
+  // CO2 nozzle + thermal pad center indicator
+  X.fillStyle = '#0B1026';
+  X.beginPath(); X.arc(matX, matY, 9, 0, Math.PI * 2); X.fill();
+  X.fillStyle = mode === 'co2' ? '#19E3C8' : '#FFB627';
+  X.beginPath(); X.arc(matX, matY, 4.5, 0, Math.PI * 2); X.fill();
+
+  X.fillStyle = '#DCE2FF';
+  X.font = `600 12px ${MONO}`;
+  X.textAlign = 'center';
+  X.fillText(mode === 'co2' ? '0,7 m MAT · CO₂ + 38 °C' : '0,7 m MAT · TİTREŞİM', matX, matY + matHalf + 18);
+  X.textAlign = 'left';
+
+  // Draw ticks
+  for (const tk of ticks) {
+    const sx = matX + tk.x * pxPerM;
+    const sy = matY + tk.y * pxPerM;
+    drawTick(sx, sy, tk.ang, tk.state === 'moving' || tk.state === 'mat' || tk.state === 'alert', tk.state === 'done');
+  }
+
+  // Draw beneficial non-target insects
+  for (const b of bugs) {
+    const bx = matX + b.x * pxPerM;
+    const by = matY + b.y * pxPerM;
+    X.save();
+    X.translate(bx, by);
+    X.rotate(b.ang);
+    X.fillStyle = '#19E3C8';
+    X.beginPath(); X.ellipse(0, 0, 5.5, 3.2, 0, 0, Math.PI * 2); X.fill();
+    X.strokeStyle = 'rgba(255,255,255,0.6)'; X.lineWidth = 1;
+    X.beginPath(); X.ellipse(-1, -4, 4, 2, -0.4, 0, Math.PI * 2); X.stroke();
+    X.beginPath(); X.ellipse(-1, 4, 4, 2, 0.4, 0, Math.PI * 2); X.stroke();
+    X.restore();
+    X.fillStyle = 'rgba(25,227,200,0.85)';
+    X.font = `600 10px ${MONO}`;
+    X.fillText('ATEŞ YOK', bx + 8, by - 6);
+  }
+
+  // Laser flash beam!
+  if (laserFlash) {
+    const lx = matX + laserFlash.x * pxPerM;
+    const ly = matY + laserFlash.y * pxPerM;
+    const a = laserFlash.t / 0.45;
+    X.strokeStyle = `rgba(92, 168, 255, ${a})`;
+    X.lineWidth = 4 * a;
+    X.beginPath(); X.moveTo(matX, matY - 120); X.lineTo(lx, ly); X.stroke();
+    X.fillStyle = `rgba(255, 79, 109, ${a * 0.85})`;
+    X.beginPath(); X.arc(lx, ly, 18 * (1.2 - a * 0.4), 0, Math.PI * 2); X.fill();
+    X.fillStyle = '#FFFFFF';
+    X.beginPath(); X.arc(lx, ly, 5, 0, Math.PI * 2); X.fill();
+  }
+
+  // Arena title badge top-left
+  X.fillStyle = 'rgba(11,16,38,0.86)';
+  X.strokeStyle = mode === 'co2' ? 'rgba(25,227,200,0.45)' : 'rgba(255,182,39,0.45)';
+  X.lineWidth = 1.4;
+  rr(22, 18, 390, 42, 12);
+  X.fill(); X.stroke();
+  X.fillStyle = mode === 'co2' ? '#19E3C8' : '#FFD166';
+  X.font = `700 14px ${MONO}`;
+  X.fillText(mode === 'co2' ? '● AKTİF: DARBELİ CO₂ + 38 °C ISI' : '● ESKİ: YALNIZ YERDEN TİTREŞİM', 38, 44);
+
+  // Right Telemetry Side Panel
+  const px = arenaR;
+  const pw = W - arenaR;
+  X.fillStyle = '#0D1330';
+  X.fillRect(px, 0, pw, H);
+  X.strokeStyle = 'rgba(255,255,255,0.12)';
+  X.lineWidth = 1.5;
+  X.beginPath(); X.moveTo(px, 0); X.lineTo(px, H); X.stroke();
+
+  const lx = px + 26;
+  const lw = pw - 52;
+
+  X.fillStyle = '#19E3C8';
+  X.font = `600 13px ${MONO}`;
+  X.fillText('CANLI SİMÜLASYON VERİSİ', lx, 44);
+
+  X.fillStyle = '#FFFFFF';
+  X.font = `700 22px ${SANS}`;
+  X.fillText(mode === 'co2' ? 'Çoklu Uyaranlı Çekim' : 'Yetersiz Çekim (Kontrol)', lx, 78);
+
+  // KPI cards (2×2 grid)
+  const kpis = [
+    { lbl: 'AKTİFLEŞEN', val: `${stats.activated} / 14`, col: '#FFB627' },
+    { lbl: 'MATA GİREN', val: `${stats.entered}`, col: '#19E3C8' },
+    { lbl: 'LAZERLE ETKİSİZ', val: `${stats.neutralized}`, col: '#FF5B78' },
+    { lbl: 'KORUNAN BÖCEK', val: `${stats.spared}`, col: '#9A8FFF' },
+  ];
+  const cw = (lw - 14) / 2;
+  const ch = 88;
+  kpis.forEach((k, idx) => {
+    const col = idx % 2, row = Math.floor(idx / 2);
+    const cx = lx + col * (cw + 14);
+    const cy = 104 + row * (ch + 14);
+    X.fillStyle = 'rgba(22, 30, 71, 0.85)';
+    X.strokeStyle = 'rgba(255,255,255,0.12)';
+    X.lineWidth = 1.2;
+    rr(cx, cy, cw, ch, 14);
+    X.fill(); X.stroke();
+    X.fillStyle = '#9BA6DA';
+    X.font = `600 11px ${MONO}`;
+    X.fillText(k.lbl, cx + 16, cy + 28);
+    X.fillStyle = k.col;
+    X.font = `800 32px ${SANS}`;
+    X.fillText(k.val, cx + 16, cy + 68);
+  });
+
+  // Parameter details box
+  const bx = lx, by = 308, bw = lw, bh = 166;
+  X.fillStyle = 'rgba(22, 30, 71, 0.65)';
+  X.strokeStyle = mode === 'co2' ? 'rgba(25,227,200,0.3)' : 'rgba(255,182,39,0.3)';
+  rr(bx, by, bw, bh, 16);
+  X.fill(); X.stroke();
+
+  const rows = mode === 'co2' ? [
+    ['Uyaran mekanizma', 'Darbeli CO₂ + 38 °C ped'],
+    ['Tüketim (selenoid)', '≈ 2–4 g/saat (kesikli)'],
+    ['Etkili yarıçap', '< 9 m (tipik 2–5 m)'],
+    ['Literatür yakalama', '%37 (kuru buz · Hyalomma)'],
+    ['Bez sürükleme kıyas', '%8 (maks. flagging)'],
+  ] : [
+    ['Uyaran mekanizma', 'Kazıktan düşük frek. titreşim'],
+    ['Uzak mesafe tepki', 'Bilimsel kanıt yok'],
+    ['Etkili yarıçap', 'Yalnız yakın temas (< 1,5 m)'],
+    ['Literatür değerlendirme', 'Tek başına yetersiz'],
+    ['Önerilen rol', 'Opsiyonel ikincil uyarı'],
+  ];
+  X.font = `500 13px ${BODY}`;
+  rows.forEach((r, i) => {
+    const ry = by + 30 + i * 28;
+    X.fillStyle = '#9BA6DA';
+    X.fillText(r[0], bx + 18, ry);
+    X.textAlign = 'right';
+    X.fillStyle = mode === 'co2' ? '#E4FBF7' : '#FFE7B0';
+    X.font = `600 13px ${MONO}`;
+    X.fillText(r[1], bx + bw - 18, ry);
+    X.textAlign = 'left';
+    X.font = `500 13px ${BODY}`;
+  });
+
+  // Legend
+  const ly = 504;
+  X.fillStyle = '#9BA6DA';
+  X.font = `600 11px ${MONO}`;
+  X.fillText('GÖSTERGE', lx, ly);
+
+  const leg = [
+    { c: '#FF5B78', t: 'Aktif kene (CO₂ / ısıya yönelen)' },
+    { c: '#8A94C8', t: 'Bekleyen kene (püsün / ot ucunda)' },
+    { c: '#19E3C8', t: 'Hedef dışı canlı (arı / böcek — ateş yok)' },
+  ];
+  leg.forEach((l, i) => {
+    const iy = ly + 24 + i * 24;
+    X.fillStyle = l.c;
+    X.beginPath(); X.arc(lx + 7, iy - 4, 5, 0, Math.PI * 2); X.fill();
+    X.fillStyle = '#DCE2FF';
+    X.font = `500 13px ${BODY}`;
+    X.fillText(l.t, lx + 20, iy);
+  });
+}
+
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastMs) / 1000);
+  lastMs = now;
+  if (playing) step(dt);
+  draw();
+  document.getElementById('bar').style.width = `${Math.min(100, (simT / DURATION) * 100)}%`;
+  document.getElementById('lblTime').textContent = `${simT.toFixed(1).replace('.', ',')} sn`;
+  requestAnimationFrame(loop);
+}
+
+// Controls
+const btnPlay = document.getElementById('btnPlay');
+const btnReset = document.getElementById('btnReset');
+const btnCo2 = document.getElementById('btnCo2');
+const btnVib = document.getElementById('btnVib');
+const btnWind = document.getElementById('btnWind');
+
+btnPlay.onclick = () => {
+  playing = !playing;
+  btnPlay.textContent = playing ? '⏸ Duraklat' : '▶ Oynat';
+  btnPlay.classList.toggle('active', playing);
+};
+btnReset.onclick = () => resetSim();
+btnCo2.onclick = () => {
+  mode = 'co2';
+  btnCo2.classList.add('active');
+  btnVib.classList.remove('active', 'warn');
+  resetSim();
+};
+btnVib.onclick = () => {
+  mode = 'vib';
+  btnVib.classList.add('active', 'warn');
+  btnCo2.classList.remove('active');
+  resetSim();
+};
+btnWind.onclick = () => {
+  windOn = !windOn;
+  btnWind.textContent = windOn ? '🌬 Rüzgâr: 1,0 m/s' : '○ Durgun Hava';
+  btnWind.classList.toggle('active', windOn);
+};
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+</x-embed><div class="foot">KENELAZER · OTONOM OPTİK KENE MÜCADELESİ</div><div class="pg"></div>
+<aside>Dinamik simülasyon videosu: Alt çubuktan ‘CO₂ + 38 °C Isı’ ile ‘Yalnız Titreşim’ arasında geçiş yapabilir, rüzgâr etkisini açıp kapatabilir ve durdurup sıfırlayabilirsiniz. Hedef dışı böceklere ateş edilmez.</aside>
+</section>

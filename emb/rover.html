@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: transparent;
+    overflow: hidden;
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #F4F6FF;
+    user-select: none;
+  }
+  .shell {
+    position: relative;
+    width: 100%; height: 100%;
+    border-radius: 24px;
+    overflow: hidden;
+    background: rgba(11, 16, 38, 0.94);
+    border: 1.5px solid rgba(143, 132, 255, 0.34);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.52);
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  .toolbar {
+    position: absolute;
+    left: 20px; right: 20px; bottom: 14px;
+    height: 52px;
+    padding: 0 18px;
+    border-radius: 16px;
+    background: rgba(15, 21, 52, 0.92);
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    backdrop-filter: blur(8px);
+  }
+  .btn {
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.06);
+    color: #E8ECFF;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: rgba(255,255,255,0.14); border-color: rgba(25,227,200,0.5); }
+  .btn.active {
+    background: rgba(25, 227, 200, 0.18);
+    border-color: #19E3C8;
+    color: #19E3C8;
+  }
+  .sep { width: 1px; height: 24px; background: rgba(255,255,255,0.14); }
+  .timeline {
+    flex: 1;
+    height: 8px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden;
+  }
+  .timeline > i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #19E3C8, #FFB627, #FF4F6D);
+  }
+  .time {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: #B4BCEA;
+    min-width: 96px;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <canvas id="c"></canvas>
+  <div class="toolbar">
+    <button class="btn active" id="btnPlay">⏸ Duraklat</button>
+    <button class="btn" id="btnReset">↺ Sıfırla</button>
+    <div class="sep"></div>
+    <button class="btn active" id="btnSpd1">1× Hız</button>
+    <button class="btn" id="btnSpd2">2× Hız</button>
+    <div class="sep"></div>
+    <div class="timeline"><i id="bar"></i></div>
+    <span class="time" id="lblState">DEVRIYE</span>
+  </div>
+</div>
+
+<script>
+const C = document.getElementById('c');
+const X = C.getContext('2d');
+let W = 1680, H = 680, D = Math.max(2, Math.min(3, window.devicePixelRatio || 2));
+
+const SANS = "'Sora', 'IBM Plex Sans', -apple-system, sans-serif";
+const BODY = "'IBM Plex Sans', -apple-system, sans-serif";
+const MONO = "'IBM Plex Mono', ui-monospace, Menlo, monospace";
+
+let playing = true;
+let speedMul = 1;
+let lastMs = performance.now();
+
+// Waypoint path in normalized arena coords (0..1, 0..1)
+// Serpentine ecotone sweep across 16m × 10m pasture edge
+const PATH = [
+  { x: 0.10, y: 0.22 },
+  { x: 0.88, y: 0.22 },
+  { x: 0.88, y: 0.44 },
+  { x: 0.10, y: 0.44 },
+  { x: 0.10, y: 0.66 },
+  { x: 0.88, y: 0.66 },
+  { x: 0.88, y: 0.86 },
+  { x: 0.10, y: 0.86 },
+];
+
+let rover = { x: PATH[0].x, y: PATH[0].y, ang: 0, seg: 0, t: 0, speed: 0 };
+let phase = 'patrol'; // 'patrol' | 'brake' | 'scan' | 'fire' | 'safe'
+let phaseTimer = 0;
+let trail = [];
+let puffs = [];
+let ticks = [];
+let bugs = [];
+let stats = { found: 0, killed: 0, spared: 0 };
+let totalPathDist = 0;
+let traveledDist = 0;
+let activeTarget = null;
+let simTime = 0;
+let puffAccum = 0;
+
+function seeded(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+}
+
+function fit() {
+  W = C.clientWidth || 1680;
+  H = C.clientHeight || 680;
+  C.width = Math.round(W * D);
+  C.height = Math.round(H * D);
+}
+
+function resetSim() {
+  rover = { x: PATH[0].x, y: PATH[0].y, ang: 0, seg: 0, t: 0, speed: 0.25 };
+  phase = 'patrol';
+  phaseTimer = 0;
+  trail = [{ x: PATH[0].x, y: PATH[0].y }];
+  puffs = [];
+  stats = { found: 0, killed: 0, spared: 0 };
+  activeTarget = null;
+  simTime = 0;
+  traveledDist = 0;
+  totalPathDist = 0;
+  for (let i = 0; i < PATH.length - 1; i++) {
+    totalPathDist += Math.hypot(PATH[i + 1].x - PATH[i].x, PATH[i + 1].y - PATH[i].y);
+  }
+
+  const rand = seeded(4452026);
+  ticks = [];
+  // Place ticks near the sweep path
+  const spots = [
+    { x: 0.26, y: 0.21 }, { x: 0.44, y: 0.24 }, { x: 0.67, y: 0.20 }, { x: 0.81, y: 0.23 },
+    { x: 0.72, y: 0.45 }, { x: 0.50, y: 0.42 }, { x: 0.30, y: 0.46 },
+    { x: 0.22, y: 0.67 }, { x: 0.47, y: 0.64 }, { x: 0.69, y: 0.67 },
+    { x: 0.77, y: 0.85 }, { x: 0.42, y: 0.87 },
+  ];
+  spots.forEach((p, i) => {
+    ticks.push({
+      id: i,
+      x: p.x + (rand() - 0.5) * 0.02,
+      y: p.y + (rand() - 0.5) * 0.02,
+      state: 'wait', // wait | active | done
+      ang: rand() * 6.28
+    });
+  });
+
+  // 3 beneficial non-target insects along the path
+  bugs = [
+    { x: 0.56, y: 0.22, state: 'wait' },
+    { x: 0.38, y: 0.44, state: 'wait' },
+    { x: 0.59, y: 0.66, state: 'wait' },
+  ];
+}
+
+fit();
+resetSim();
+addEventListener('resize', fit);
+
+function rr(x, y, w, h, r) {
+  X.beginPath();
+  if (X.roundRect) X.roundRect(x, y, w, h, r);
+  else X.rect(x, y, w, h);
+}
+
+function step(rawDt) {
+  const dt = rawDt * speedMul;
+  simTime += dt;
+
+  // CO2 emission puffs while patrolling or paused
+  puffAccum += dt;
+  if (puffAccum > 0.32) {
+    puffAccum = 0;
+    puffs.push({ x: rover.x, y: rover.y, r: 0.015, age: 0, maxAge: 3.6 });
+  }
+  for (let i = puffs.length - 1; i >= 0; i--) {
+    const p = puffs[i];
+    p.age += dt;
+    p.r += 0.022 * dt;
+    if (p.age >= p.maxAge) puffs.splice(i, 1);
+  }
+
+  if (phase === 'patrol') {
+    const p0 = PATH[rover.seg];
+    const p1 = PATH[rover.seg + 1];
+    if (!p1) {
+      resetSim();
+      return;
+    }
+    const dx = p1.x - p0.x;
+    const dy = p1.y - p0.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const moveSpeed = 0.088; // normalized units per sec
+    rover.speed = 0.25;
+    rover.ang = Math.atan2(dy, dx);
+    const stepD = moveSpeed * dt;
+    rover.t += stepD / len;
+    traveledDist = Math.min(totalPathDist, traveledDist + stepD);
+
+    if (rover.t >= 1) {
+      rover.x = p1.x;
+      rover.y = p1.y;
+      rover.seg++;
+      rover.t = 0;
+      if (rover.seg >= PATH.length - 1) {
+        resetSim();
+        return;
+      }
+    } else {
+      rover.x = p0.x + dx * rover.t;
+      rover.y = p0.y + dy * rover.t;
+    }
+
+    const last = trail[trail.length - 1];
+    if (!last || Math.hypot(rover.x - last.x, rover.y - last.y) > 0.012) {
+      trail.push({ x: rover.x, y: rover.y });
+    }
+
+    // Check if any tick is caught inside optical skirt radius
+    for (const tk of ticks) {
+      if (tk.state === 'wait' && Math.hypot(tk.x - rover.x, tk.y - rover.y) < 0.055) {
+        tk.state = 'active';
+        activeTarget = { type: 'tick', obj: tk };
+        stats.found++;
+        phase = 'brake';
+        phaseTimer = 0.35;
+        rover.speed = 0;
+        return;
+      }
+    }
+    // Check if any non-target bug is inside optical skirt
+    for (const b of bugs) {
+      if (b.state === 'wait' && Math.hypot(b.x - rover.x, b.y - rover.y) < 0.052) {
+        b.state = 'seen';
+        activeTarget = { type: 'bug', obj: b };
+        stats.spared++;
+        phase = 'brake';
+        phaseTimer = 0.3;
+        rover.speed = 0;
+        return;
+      }
+    }
+  } else if (phase === 'brake') {
+    rover.speed = 0;
+    phaseTimer -= dt;
+    if (phaseTimer <= 0) {
+      phase = 'scan';
+      phaseTimer = 0.65;
+    }
+  } else if (phase === 'scan') {
+    rover.speed = 0;
+    phaseTimer -= dt;
+    if (phaseTimer <= 0) {
+      if (activeTarget && activeTarget.type === 'tick') {
+        phase = 'fire';
+        phaseTimer = 0.55;
+      } else {
+        phase = 'safe';
+        phaseTimer = 0.55;
+      }
+    }
+  } else if (phase === 'fire') {
+    rover.speed = 0;
+    phaseTimer -= dt;
+    if (phaseTimer <= 0) {
+      if (activeTarget) activeTarget.obj.state = 'done';
+      stats.killed++;
+      activeTarget = null;
+      phase = 'patrol';
+    }
+  } else if (phase === 'safe') {
+    rover.speed = 0;
+    phaseTimer -= dt;
+    if (phaseTimer <= 0) {
+      activeTarget = null;
+      phase = 'patrol';
+    }
+  }
+}
+
+function draw() {
+  X.setTransform(D, 0, 0, D, 0, 0);
+  X.clearRect(0, 0, W, H);
+
+  const splitX = W * 0.59;
+  const arenaH = H - 72;
+
+  // === LEFT: Top-down Pasture & Ecotone ===
+  const bg = X.createLinearGradient(0, 0, 0, arenaH);
+  bg.addColorStop(0, '#0D1E2E');
+  bg.addColorStop(1, '#091024');
+  X.fillStyle = bg;
+  X.fillRect(0, 0, splitX, H);
+
+  // Brush / ecotone edge banner along top
+  X.fillStyle = 'rgba(25, 227, 200, 0.08)';
+  X.fillRect(0, 0, splitX, 66);
+  X.strokeStyle = 'rgba(25, 227, 200, 0.28)';
+  X.setLineDash([8, 8]);
+  X.beginPath(); X.moveTo(0, 66); X.lineTo(splitX, 66); X.stroke();
+  X.setLineDash([]);
+  X.fillStyle = '#19E3C8';
+  X.font = `600 12px ${MONO}`;
+  X.fillText('ÇALILIK / ORMAN SINIRI (EKOTON — YÜKSEK KENE YOĞUNLUĞU)', 24, 42);
+
+  // Subtle meter grid
+  X.strokeStyle = 'rgba(180,188,234,0.06)';
+  X.lineWidth = 1;
+  for (let gx = 40; gx < splitX; gx += 62) {
+    X.beginPath(); X.moveTo(gx, 66); X.lineTo(gx, arenaH); X.stroke();
+  }
+  for (let gy = 90; gy < arenaH; gy += 62) {
+    X.beginPath(); X.moveTo(0, gy); X.lineTo(splitX, gy); X.stroke();
+  }
+
+  // Planned guide path (dashed violet)
+  X.strokeStyle = 'rgba(143, 132, 255, 0.30)';
+  X.setLineDash([7, 7]);
+  X.lineWidth = 2;
+  X.beginPath();
+  PATH.forEach((p, i) => {
+    const px = p.x * splitX;
+    const py = 58 + p.y * (arenaH - 72);
+    if (i === 0) X.moveTo(px, py); else X.lineTo(px, py);
+  });
+  X.stroke();
+  X.setLineDash([]);
+
+  // Swept coverage trail
+  if (trail.length > 1) {
+    X.strokeStyle = 'rgba(25, 227, 200, 0.14)';
+    X.lineWidth = 44;
+    X.lineCap = 'round';
+    X.lineJoin = 'round';
+    X.beginPath();
+    trail.forEach((p, i) => {
+      const px = p.x * splitX;
+      const py = 58 + p.y * (arenaH - 72);
+      if (i === 0) X.moveTo(px, py); else X.lineTo(px, py);
+    });
+    X.stroke();
+  }
+
+  // CO2 plume puffs
+  for (const p of puffs) {
+    const alpha = Math.max(0, 1 - p.age / p.maxAge);
+    const px = p.x * splitX;
+    const py = 58 + p.y * (arenaH - 72);
+    const rad = p.r * splitX;
+    const g = X.createRadialGradient(px, py, 2, px, py, rad);
+    g.addColorStop(0, `rgba(25,227,200,${0.18 * alpha})`);
+    g.addColorStop(1, 'rgba(25,227,200,0)');
+    X.fillStyle = g;
+    X.beginPath(); X.arc(px, py, rad, 0, Math.PI * 2); X.fill();
+  }
+
+  // Draw ticks
+  for (const tk of ticks) {
+    const px = tk.x * splitX;
+    const py = 58 + tk.y * (arenaH - 72);
+    if (tk.state === 'done') {
+      X.strokeStyle = 'rgba(255,79,109,0.7)';
+      X.lineWidth = 2;
+      X.beginPath(); X.moveTo(px-6, py-6); X.lineTo(px+6, py+6); X.moveTo(px+6, py-6); X.lineTo(px-6, py+6); X.stroke();
+    } else {
+      X.fillStyle = tk.state === 'active' ? '#FF4F6D' : '#FF8AA0';
+      X.beginPath(); X.arc(px, py, tk.state === 'active' ? 7 : 5, 0, Math.PI * 2); X.fill();
+      if (tk.state === 'active') {
+        X.strokeStyle = '#FF4F6D';
+        X.lineWidth = 1.8;
+        X.beginPath(); X.arc(px, py, 14, 0, Math.PI * 2); X.stroke();
+      }
+    }
+  }
+
+  // Draw beneficial non-target insects
+  for (const b of bugs) {
+    const px = b.x * splitX;
+    const py = 58 + b.y * (arenaH - 72);
+    X.fillStyle = '#19E3C8';
+    X.beginPath(); X.arc(px, py, 5.5, 0, Math.PI * 2); X.fill();
+    X.strokeStyle = 'rgba(25,227,200,0.5)';
+    X.lineWidth = 1.5;
+    X.beginPath(); X.arc(px, py, 11, 0, Math.PI * 2); X.stroke();
+  }
+
+  // Draw KeneRover top-down
+  const rx = rover.x * splitX;
+  const ry = 58 + rover.y * (arenaH - 72);
+  X.save();
+  X.translate(rx, ry);
+  X.rotate(rover.ang);
+
+  // Shielded scan halo
+  const haloCol = phase === 'fire' ? 'rgba(255,79,109,0.45)'
+    : phase === 'scan' ? 'rgba(255,182,39,0.4)'
+    : phase === 'safe' ? 'rgba(25,227,200,0.4)'
+    : 'rgba(143,132,255,0.22)';
+  X.fillStyle = haloCol;
+  X.beginPath(); X.arc(0, 0, 38, 0, Math.PI * 2); X.fill();
+
+  // 4 Wheels
+  X.fillStyle = '#070A16';
+  for (const [wx, wy] of [[-22, -21], [10, -21], [-22, 13], [10, 13]]) {
+    rr(wx, wy, 15, 8, 2); X.fill();
+  }
+  // Chassis body
+  X.fillStyle = '#1E2859';
+  X.strokeStyle = phase === 'fire' ? '#FF4F6D' : '#19E3C8';
+  X.lineWidth = 2;
+  rr(-26, -16, 52, 32, 6);
+  X.fill(); X.stroke();
+
+  // Solar panel deck
+  X.fillStyle = '#2B3A7A';
+  rr(-18, -11, 30, 22, 3); X.fill();
+  X.strokeStyle = 'rgba(255,255,255,0.22)';
+  X.lineWidth = 0.8;
+  X.beginPath(); X.moveTo(-3, -11); X.lineTo(-3, 11); X.moveTo(-18, 0); X.lineTo(12, 0); X.stroke();
+
+  // Front direction nose & CO2 nozzle
+  X.fillStyle = '#FFB627';
+  X.beginPath(); X.arc(20, 0, 4, 0, Math.PI * 2); X.fill();
+  X.restore();
+
+  // Status badge on top-down
+  const badgeText = phase === 'patrol' ? 'DEVRIYE · v = 0,25 m/s · LAZER KİLİTLİ'
+    : phase === 'brake' ? 'DURUŞ · v = 0,00 m/s · KİLİT KONTROL'
+    : phase === 'scan' ? 'TARAMA · 0,031 mm/px · NPU SINIFLAMA'
+    : phase === 'fire' ? 'ATIŞ · 445 nm · 50 ms DARBE'
+    : 'HEDEF DIŞI · BÖCEK KORUNDU · ATEŞ YOK';
+  const badgeCol = phase === 'fire' ? '#FF4F6D' : phase === 'scan' ? '#FFB627' : '#19E3C8';
+  X.fillStyle = 'rgba(11,16,38,0.88)';
+  X.strokeStyle = badgeCol;
+  X.lineWidth = 1.4;
+  rr(20, 82, 418, 38, 11);
+  X.fill(); X.stroke();
+  X.fillStyle = badgeCol;
+  X.font = `700 13px ${MONO}`;
+  X.fillText(`● ${badgeText}`, 34, 106);
+
+  // === RIGHT: Side-View Cross-Section & Safety Interlocks ===
+  X.fillStyle = '#0D1330';
+  X.fillRect(splitX, 0, W - splitX, H);
+  X.strokeStyle = 'rgba(255,255,255,0.12)';
+  X.lineWidth = 1.5;
+  X.beginPath(); X.moveTo(splitX, 0); X.lineTo(splitX, H); X.stroke();
+
+  const rx0 = splitX + 26;
+  const rw = W - splitX - 52;
+
+  X.fillStyle = '#19E3C8';
+  X.font = `600 13px ${MONO}`;
+  X.fillText('PLAN B · YAN KESİT VE EMNİYET KİLİDİ', rx0, 38);
+
+  // Side-view schematic box
+  const sbx = rx0, sby = 54, sbw = rw, sbh = 250;
+  X.fillStyle = 'rgba(8, 12, 30, 0.85)';
+  X.strokeStyle = 'rgba(143,132,255,0.28)';
+  X.lineWidth = 1.3;
+  rr(sbx, sby, sbw, sbh, 16);
+  X.fill(); X.stroke();
+
+  // Ground line
+  const gY = sby + 206;
+  X.strokeStyle = '#3B4B85';
+  X.lineWidth = 2;
+  X.beginPath(); X.moveTo(sbx + 18, gY); X.lineTo(sbx + sbw - 18, gY); X.stroke();
+  // Grass tufts
+  X.strokeStyle = 'rgba(25, 227, 200, 0.35)';
+  X.lineWidth = 1.5;
+  for (let gx = sbx + 30; gx < sbx + sbw - 30; gx += 22) {
+    X.beginPath(); X.moveTo(gx, gY); X.lineTo(gx - 3, gY - 12); X.moveTo(gx + 5, gY); X.lineTo(gx + 8, gY - 10); X.stroke();
+  }
+
+  // Rover chassis side-view centered
+  const cx = sbx + sbw * 0.50;
+  const bodyY = gY - 96;
+
+  // Radar cone (24 GHz)
+  X.fillStyle = 'rgba(255, 182, 39, 0.08)';
+  X.beginPath(); X.moveTo(cx + 95, bodyY + 18); X.lineTo(cx + 210, gY); X.lineTo(cx + 210, bodyY - 26); X.closePath(); X.fill();
+  X.fillStyle = '#FFD166'; X.font = `600 10px ${MONO}`;
+  X.fillText('24 GHz RADAR', cx + 118, bodyY - 4);
+
+  // Protective light-tight skirt under chassis
+  X.fillStyle = 'rgba(22, 30, 71, 0.72)';
+  X.strokeStyle = phase === 'fire' ? '#FF4F6D' : '#19E3C8';
+  X.lineWidth = 1.6;
+  X.fillRect(cx - 88, bodyY + 38, 176, 54);
+  X.strokeRect(cx - 88, bodyY + 38, 176, 54);
+
+  // Optical head inside chassis
+  X.fillStyle = '#151E4A';
+  rr(cx - 26, bodyY + 26, 52, 24, 6); X.fill(); X.stroke();
+
+  // Laser firing beam inside skirt!
+  if (phase === 'fire') {
+    X.strokeStyle = '#5CA8FF';
+    X.lineWidth = 4;
+    X.beginPath(); X.moveTo(cx, bodyY + 50); X.lineTo(cx + 12, gY - 2); X.stroke();
+    X.fillStyle = '#FF4F6D';
+    X.beginPath(); X.arc(cx + 12, gY - 2, 10, 0, Math.PI * 2); X.fill();
+    X.fillStyle = '#FFFFFF';
+    X.beginPath(); X.arc(cx + 12, gY - 2, 4, 0, Math.PI * 2); X.fill();
+  } else if (phase === 'scan') {
+    X.strokeStyle = 'rgba(25,227,200,0.6)';
+    X.lineWidth = 1.5;
+    X.setLineDash([4, 4]);
+    X.beginPath(); X.moveTo(cx, bodyY + 50); X.lineTo(cx - 28, gY - 2); X.moveTo(cx, bodyY + 50); X.lineTo(cx + 28, gY - 2); X.stroke();
+    X.setLineDash([]);
+  }
+
+  // Main body deck + solar panel
+  X.fillStyle = '#1F2A60';
+  X.strokeStyle = '#9A8FFF';
+  X.lineWidth = 1.8;
+  rr(cx - 106, bodyY, 212, 38, 8); X.fill(); X.stroke();
+  X.fillStyle = '#334696';
+  rr(cx - 90, bodyY - 11, 180, 11, 3); X.fill();
+
+  // CO2 micro-canister
+  X.fillStyle = '#19E3C8';
+  rr(cx - 92, bodyY + 7, 46, 22, 6); X.fill();
+  X.fillStyle = '#0B1026'; X.font = `700 10px ${MONO}`;
+  X.fillText('CO₂', cx - 78, bodyY + 22);
+
+  // Wheels
+  for (const wx of [cx - 108, cx + 108]) {
+    X.fillStyle = '#0B0F21';
+    X.strokeStyle = '#6B77B5';
+    X.lineWidth = 3;
+    X.beginPath(); X.arc(wx, gY - 26, 26, 0, Math.PI * 2); X.fill(); X.stroke();
+    X.fillStyle = '#19E3C8';
+    X.beginPath(); X.arc(wx, gY - 26, 7, 0, Math.PI * 2); X.fill();
+  }
+
+  // Side view labels
+  X.fillStyle = '#B4BCEA';
+  X.font = `600 11px ${MONO}`;
+  X.fillText('Güneş Paneli (100 W)', cx - 64, bodyY - 22);
+  X.fillText('0,65 m Optik + Korumalı Etek', cx - 94, gY + 24);
+  X.fillStyle = '#19E3C8';
+  X.fillText('38 °C Sürükleme Matı', cx + 106, gY + 24);
+
+  // Safety interlock LEDs (2×2 grid)
+  const stopped = rover.speed === 0;
+  const interlocks = [
+    { lbl: 'HIZ KİLİDİ (v = 0)', ok: stopped, txt: stopped ? 'DURDU ✓' : 'HAREKETLİ 🔒' },
+    { lbl: 'IMU EĞİM SENSÖRÜ', ok: true, txt: '2,4° OK ✓' },
+    { lbl: '24 GHz RADAR', ok: true, txt: 'TEMİZ ✓' },
+    { lbl: '445 nm LAZER HATTI', ok: phase === 'fire', txt: phase === 'fire' ? '50 ms AKTİF!' : 'KİLİTLİ' },
+  ];
+  const iw = (rw - 12) / 2;
+  interlocks.forEach((il, idx) => {
+    const col = idx % 2, row = Math.floor(idx / 2);
+    const ix = rx0 + col * (iw + 12);
+    const iy = 324 + row * 68;
+    const isFire = idx === 3 && phase === 'fire';
+    X.fillStyle = isFire ? 'rgba(255,79,109,0.22)' : il.ok ? 'rgba(25,227,200,0.12)' : 'rgba(255,182,39,0.12)';
+    X.strokeStyle = isFire ? '#FF4F6D' : il.ok ? 'rgba(25,227,200,0.5)' : 'rgba(255,182,39,0.5)';
+    X.lineWidth = 1.2;
+    rr(ix, iy, iw, 56, 12);
+    X.fill(); X.stroke();
+    X.fillStyle = '#9BA6DA'; X.font = `600 10px ${MONO}`;
+    X.fillText(il.lbl, ix + 14, iy + 22);
+    X.fillStyle = isFire ? '#FF8AA0' : il.ok ? '#19E3C8' : '#FFD166';
+    X.font = `700 15px ${MONO}`;
+    X.fillText(il.txt, ix + 14, iy + 44);
+  });
+
+  // Bottom KPI counters
+  const cov = totalPathDist > 0 ? Math.min(100, Math.round((traveledDist / totalPathDist) * 100)) : 0;
+  const ky = 472;
+  const kw = (rw - 24) / 3;
+  [
+    { l: 'TARANAN', v: `%${cov}`, c: '#19E3C8' },
+    { l: 'ETKİSİZ KENE', v: `${stats.killed}`, c: '#FF5B78' },
+    { l: 'KORUNAN BÖCEK', v: `${stats.spared}`, c: '#9A8FFF' },
+  ].forEach((k, i) => {
+    const kx = rx0 + i * (kw + 12);
+    X.fillStyle = 'rgba(22, 30, 71, 0.8)';
+    X.strokeStyle = 'rgba(255,255,255,0.12)';
+    rr(kx, ky, kw, 80, 14);
+    X.fill(); X.stroke();
+    X.fillStyle = '#9BA6DA'; X.font = `600 11px ${MONO}`;
+    X.fillText(k.l, kx + 14, ky + 26);
+    X.fillStyle = k.c; X.font = `800 30px ${SANS}`;
+    X.fillText(k.v, kx + 14, ky + 62);
+  });
+
+  // Small note referencing TickBot literature
+  X.fillStyle = '#9BA6DA';
+  X.font = `500 12px ${BODY}`;
+  X.fillText('Referans: Gaff vd. (2015), TickBot — kimyasal yerine 445 nm optik müdahale.', rx0, 582);
+
+  // Bottom toolbar live bar
+  document.getElementById('bar').style.width = `${cov}%`;
+  document.getElementById('lblState').textContent =
+    phase === 'patrol' ? 'DEVRIYE' : phase === 'brake' ? 'DURUŞ' : phase === 'scan' ? 'TARAMA' : phase === 'fire' ? 'ATIŞ' : 'KORUMA';
+}
+
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastMs) / 1000);
+  lastMs = now;
+  if (playing) step(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+const btnPlay = document.getElementById('btnPlay');
+const btnReset = document.getElementById('btnReset');
+const btnSpd1 = document.getElementById('btnSpd1');
+const btnSpd2 = document.getElementById('btnSpd2');
+
+btnPlay.onclick = () => {
+  playing = !playing;
+  btnPlay.textContent = playing ? '⏸ Duraklat' : '▶ Oynat';
+  btnPlay.classList.toggle('active', playing);
+};
+btnReset.onclick = () => resetSim();
+btnSpd1.onclick = () => { speedMul = 1; btnSpd1.classList.add('active'); btnSpd2.classList.remove('active'); };
+btnSpd2.onclick = () => { speedMul = 2; btnSpd2.classList.add('active'); btnSpd1.classList.remove('active'); };
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

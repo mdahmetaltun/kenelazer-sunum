@@ -18,6 +18,8 @@
     "sorun",
     "zoom",
     "fikir",
+    "literatur",
+    "co2cekim",
     "cihaz",
     "zincir",
     "parcalar",
@@ -29,17 +31,19 @@
     "mimari",
     "panel",
     "enerji",
+    "planb",
+    "planbsim",
     "dogrulama",
     "canli",
     "kapanis"
   ],
   "sections": {
     "s1": {
-      "description": "Neden: kene sorunu, ölçek ve fikir",
+      "description": "Neden, literatür ve CO₂ çekimi",
       "start": "cover"
     },
     "s2": {
-      "description": "Cihaz: yapı, 68 ms karar zinciri, parçalar ve optik",
+      "description": "Plan A · Sabit cihaz: yapı, 68 ms, parçalar ve optik",
       "start": "cihaz"
     },
     "s3": {
@@ -51,7 +55,7 @@
       "start": "simulasyon"
     },
     "s5": {
-      "description": "Enerji, açık sorular ve sonraki adımlar",
+      "description": "Enerji, Plan B (KeneRover) ve yol haritası",
       "start": "enerji"
     }
   },
